@@ -262,6 +262,7 @@ run_instrumentation() {
   local avd_home
   local emulator_log
   local -a emulator_args
+  local -a emulator_environment=()
 
   [[ "$mptunnel_version" =~ ^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$ ]] || {
     echo "MPTUNNEL version is not stable SemVer: $mptunnel_version" >&2
@@ -328,10 +329,12 @@ run_instrumentation() {
     emulator_args+=(-accel on)
   else
     echo "starting emulator without KVM acceleration"
+    # Emulator 37.3+ requires this opt-in for the software CPU backend.
+    emulator_environment=(ANDROID_I_WANT_MY_TCG=yes)
     emulator_args+=(-accel off)
   fi
 
-  "$ANDROID_SDK_ROOT/emulator/emulator" "${emulator_args[@]}" \
+  env "${emulator_environment[@]}" "$ANDROID_SDK_ROOT/emulator/emulator" "${emulator_args[@]}" \
     > "$emulator_log" 2>&1 &
   emulator_pid=$!
   trap cleanup_emulator EXIT
