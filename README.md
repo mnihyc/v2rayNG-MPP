@@ -26,7 +26,8 @@ MPP profile uses the embedded MPTUNNEL `cdylib`; it does not substitute a remote
 helper process for the native engine.
 
 Each release pins its embedded engine in `build-provenance.json`. The
-2.3.9-mpp.7 release bundles MPTUNNEL 0.6.9 (wire v16). Use a matching 0.6.9
+2.3.15-mpp.8 release combines upstream v2rayNG 2.3.15 with MPTUNNEL 0.6.9
+(wire v16). Use a matching 0.6.9
 server to receive all fixes. Wire v16 remains compatible with 0.6.0–0.6.8
 servers. Earlier 0.5.x servers use a different wire version and require a
 coordinated app/server upgrade.
