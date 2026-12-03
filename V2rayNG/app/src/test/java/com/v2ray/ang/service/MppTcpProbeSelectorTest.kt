@@ -4,8 +4,8 @@ import com.v2ray.ang.dto.entities.MppPathConfig
 import com.v2ray.ang.dto.entities.MppProfileConfig
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.enums.EConfigType
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 
 class MppTcpProbeSelectorTest {
 

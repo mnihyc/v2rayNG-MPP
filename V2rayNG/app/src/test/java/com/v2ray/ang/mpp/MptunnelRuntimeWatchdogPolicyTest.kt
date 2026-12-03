@@ -1,15 +1,15 @@
 package com.v2ray.ang.mpp
 
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 class MptunnelRuntimeWatchdogPolicyTest {
 
     @Test
     fun liveAndTransitionalStatesKeepTheService() {
         listOf("starting", "ready").forEach { state ->
-            assertFalse(state, MptunnelRuntimeWatchdogPolicy.shouldStopService(state))
+            assertFalse(MptunnelRuntimeWatchdogPolicy.shouldStopService(state), state)
         }
         assertFalse(
             MptunnelRuntimeWatchdogPolicy.shouldStopService(
@@ -28,7 +28,7 @@ class MptunnelRuntimeWatchdogPolicyTest {
     @Test
     fun terminalUnavailableAndUnknownStatesStopTheService() {
         listOf("stopped", "failed", "unavailable", "", "future-state").forEach { state ->
-            assertTrue(state, MptunnelRuntimeWatchdogPolicy.shouldStopService(state))
+            assertTrue(MptunnelRuntimeWatchdogPolicy.shouldStopService(state), state)
         }
     }
 

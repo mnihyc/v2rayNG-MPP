@@ -2,10 +2,10 @@ package com.v2ray.ang.mpp
 
 import com.v2ray.ang.dto.entities.MppPathConfig
 import com.v2ray.ang.dto.entities.MppProfileConfig
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
 
 class MppPathParserTest {
 
@@ -89,7 +89,7 @@ class MppPathParserTest {
             " tcp://edge.example:443",
             "tcp://edge.example:443 ",
         )
-        invalid.forEach { endpoint -> assertNull(endpoint, MppPathParser.parse(endpoint)) }
+        invalid.forEach { endpoint -> assertNull(MppPathParser.parse(endpoint), endpoint) }
     }
 
     @Test
@@ -121,7 +121,7 @@ class MppPathParserTest {
             "quic://edge.example:443-444?port-rotation-interval-s=4.999",
             "quic://edge.example:443?initial-srtt-s=0.0005",
         )
-        invalid.forEach { endpoint -> assertNull(endpoint, MppPathParser.parse(endpoint)) }
+        invalid.forEach { endpoint -> assertNull(MppPathParser.parse(endpoint), endpoint) }
 
         for (boolean in listOf(
             "backup",
@@ -184,7 +184,7 @@ class MppPathParserTest {
             "no-udp",
         )
         previousKeys.forEach { key ->
-            assertNull(key, MppPathParser.parse("tcp://edge.example:443?$key=true"))
+            assertNull(MppPathParser.parse("tcp://edge.example:443?$key=true"), key)
         }
     }
 

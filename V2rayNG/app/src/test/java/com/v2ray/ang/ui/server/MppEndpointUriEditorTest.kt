@@ -2,9 +2,9 @@ package com.v2ray.ang.ui.server
 
 import com.v2ray.ang.mpp.MppPathParser
 import com.v2ray.ang.mpp.MppPathUnderlay
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
 
 class MppEndpointUriEditorTest {
 
