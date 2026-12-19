@@ -26,11 +26,10 @@ MPP profile uses the embedded MPTUNNEL `cdylib`; it does not substitute a remote
 helper process for the native engine.
 
 Each release pins its embedded engine in `build-provenance.json`. The
-2.3.15-mpp.10 release combines upstream v2rayNG 2.3.15 with MPTUNNEL 0.6.11
-(wire v16). Use a matching 0.6.11 server to receive all fixes.
-Wire v16 remains compatible with 0.6.0–0.6.10
-servers. Earlier 0.5.x servers use a different wire version and require a
-coordinated app/server upgrade.
+2.3.15-mpp.11 release combines upstream v2rayNG 2.3.15 with MPTUNNEL 0.6.12.
+Use a 0.6.12 server for all fixes. MPP wire version 16 remains compatible
+with 0.6.0–0.6.11 servers. Earlier 0.5.x servers require a coordinated
+app and server upgrade.
 
 The MPP editor is intended for users who already understand the protocol. It
 supports:
@@ -93,9 +92,11 @@ rejected, and the exact option vocabulary is:
   `99.9999` with at most four fractional digits. It is sender-side loss-policy
   input, independent of the initial-rate hint;
 - `max-datagram-payload-bytes=N` (`512..=65000`) on QUIC only;
-- `max-tcp-carriers=N` (`1..=65535`) on TCP only, default `3`. The app's
-  default MPTUNNEL resource policy still limits one profile to 64 total carrier
-  slots;
+- `max-tcp-carriers=N` (`1..=65535`) on TCP only. Leave the field blank for
+  automatic selection. One regular TCP endpoint defaults to three carriers.
+  With multiple regular TCP endpoints each defaults to one. Backup and
+  control-only endpoints each default to one. An explicit count applies to
+  that endpoint. The app allows up to 64 carrier slots per profile;
 - `port-rotation-interval-s=S` (`5..=4294967.295`, at exact millisecond
   precision) only with a destination port range, whose default is `300` s; and
 - `backup`, `expensive`, `allow-bulk`, `control-only`, and `allow-datagrams`,
