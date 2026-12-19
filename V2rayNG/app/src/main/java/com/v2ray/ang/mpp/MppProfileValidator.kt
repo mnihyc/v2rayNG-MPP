@@ -104,15 +104,14 @@ object MppProfileValidator {
         if (explicit.isEmpty()) return MppValidationError.PATH_REQUIRED
         if (explicit.size > MAX_PATH_ENTRIES) return MppValidationError.PATH_COUNT
         val names = HashSet<String>(explicit.size)
-        var slots = 0
-        for (path in explicit) {
+        val parsedPaths = explicit.map { path ->
             if (!MppPathParser.isCanonicalName(path.name) || !names.add(path.name)) {
                 return MppValidationError.PATH_NAME
             }
-            val parsed = MppPathParser.parse(path.endpoint)
-                ?: return MppValidationError.PATH_ENDPOINT
-            slots += parsed.carrierSlots
-            if (slots > MAX_CARRIER_SLOTS) return MppValidationError.PATH_CARRIER_LIMIT
+            MppPathParser.parse(path.endpoint) ?: return MppValidationError.PATH_ENDPOINT
+        }
+        if (MppPathParser.carrierSlots(parsedPaths) > MAX_CARRIER_SLOTS) {
+            return MppValidationError.PATH_CARRIER_LIMIT
         }
         return null
     }

@@ -29,6 +29,19 @@ class MppTcpProbeSelectorTest {
     }
 
     @Test
+    fun explicitProbeResolvesTheWholeCarrierBudgetBeforeChoosingAnEndpoint() {
+        val paths = (1..62).map { MppPathConfig("q$it", "quic://q$it.example:443") } +
+                MppPathConfig("t1", "tcp://primary.example:443")
+        val config = MppProfileConfig(paths = paths)
+        assertEquals(MppTcpProbeSelection.Invalid, MppTcpProbeSelector.select(profile(config)))
+        val expanded = config.copy(paths = paths + MppPathConfig("t2", "tcp://secondary.example:443"))
+        assertEquals(
+            MppTcpProbeSelection.Endpoint("primary.example", 443),
+            MppTcpProbeSelector.select(profile(expanded)),
+        )
+    }
+
+    @Test
     fun rangedTcpAndUdpOnlyRemainUntested() {
         val profile = profile(
             MppProfileConfig(

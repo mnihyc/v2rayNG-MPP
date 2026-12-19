@@ -23,19 +23,30 @@ data class MppParsedPath(
     val firstPort: Int,
     val lastPort: Int,
     val options: List<MppPathQueryOption>,
-    val tcpCarrierMax: Int,
+    /** Null leaves this endpoint's count to the outbound's effective policy. */
+    val tcpCarrierMax: Int?,
 ) {
     val isPortRange: Boolean
         get() = firstPort != lastPort
 
-    val carrierSlots: Int
-        get() = if (underlay == MppPathUnderlay.TCP) tcpCarrierMax else 1
+    internal val isRegularTcp: Boolean
+        get() = underlay == MppPathUnderlay.TCP && options.none {
+            (it.key == "backup" || it.key == "control-only") && it.value == "true"
+        }
 }
 
 /** Strict Android mirror of MPTUNNEL's current client `PathSpec` text grammar. */
 object MppPathParser {
-    const val DEFAULT_TCP_CARRIER_MAX = 3
+    private const val SINGLE_REGULAR_TCP_CARRIERS = 3
     const val DEFAULT_PORT_ROTATION_INTERVAL_S = 300.0
+
+    /** Count after parsing the entire outbound. A second regular TCP endpoint can lower the total. */
+    fun carrierSlots(paths: List<MppParsedPath>): Int {
+        val singleRegular = paths.count { it.isRegularTcp } == 1
+        return paths.sumOf { path ->
+            path.tcpCarrierMax ?: if (singleRegular && path.isRegularTcp) SINGLE_REGULAR_TCP_CARRIERS else 1
+        }
+    }
 
     val QUERY_KEYS: List<String> = listOf(
         "source-address",
@@ -84,8 +95,7 @@ object MppPathParser {
 
         val seen = HashSet<String>(options.size)
         var rateSeen = false
-        var tcpCarrierMax = DEFAULT_TCP_CARRIER_MAX
-        var maxTcpCarriersPresent = false
+        var tcpCarrierMax: Int? = null
         var maxDatagramPayloadPresent = false
         var portRotationPresent = false
         var allowDatagramsPresent = false
@@ -131,7 +141,6 @@ object MppPathParser {
                     val parsed = parseUnsigned(value, U16_MAX)?.toInt() ?: return null
                     if (parsed == 0) return null
                     tcpCarrierMax = parsed
-                    maxTcpCarriersPresent = true
                 }
                 "port-rotation-interval-s" -> {
                     val parsed = parseExactMilliseconds(value) ?: return null
@@ -146,7 +155,7 @@ object MppPathParser {
             }
         }
 
-        if (underlay == MppPathUnderlay.QUIC && (maxTcpCarriersPresent || allowDatagramsPresent)) {
+        if (underlay == MppPathUnderlay.QUIC && (tcpCarrierMax != null || allowDatagramsPresent)) {
             return null
         }
         if (underlay == MppPathUnderlay.TCP &&

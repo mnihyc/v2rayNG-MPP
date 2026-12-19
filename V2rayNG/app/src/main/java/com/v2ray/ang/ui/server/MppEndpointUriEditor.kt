@@ -173,7 +173,9 @@ internal object MppEndpointUriEditor {
         }
         val endpoint = parseSource(uri, allowDraftSource) ?: return null
         if (valueOrNull != null && !scalarOptionApplies(endpoint, key)) return null
-        val replacement = valueOrNull?.let { MppEditableEndpointOption(key, it) }
+        val replacement = valueOrNull
+            ?.takeUnless { key == "max-tcp-carriers" && it.isEmpty() }
+            ?.let { MppEditableEndpointOption(key, it) }
         return rewriteOptions(uri, endpoint, setOf(key), replacement)
     }
 

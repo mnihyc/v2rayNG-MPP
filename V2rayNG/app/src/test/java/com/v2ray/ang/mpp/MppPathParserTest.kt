@@ -25,7 +25,7 @@ class MppPathParserTest {
         assertEquals(7000, tcp.firstPort)
         assertEquals(7999, tcp.lastPort)
         assertEquals(5, tcp.tcpCarrierMax)
-        assertEquals(5, tcp.carrierSlots)
+        assertEquals(5, MppPathParser.carrierSlots(listOf(tcp)))
         assertEquals("source-address", tcp.options.first().key)
         assertEquals("allow-datagrams", tcp.options.last().key)
 
@@ -40,7 +40,7 @@ class MppPathParserTest {
         assertEquals(MppPathUnderlay.QUIC, quic.underlay)
         assertEquals("2001:db8::10", quic.host)
         assertEquals(7443, quic.firstPort)
-        assertEquals(1, quic.carrierSlots)
+        assertEquals(1, MppPathParser.carrierSlots(listOf(quic)))
     }
 
     @Test
@@ -157,10 +157,7 @@ class MppPathParserTest {
                         "loss-compensation-percent=99.9999"
             )
         )
-        assertEquals(
-            MppPathParser.DEFAULT_TCP_CARRIER_MAX,
-            MppPathParser.parse("tcp://edge.example:443")!!.tcpCarrierMax,
-        )
+        assertNull(MppPathParser.parse("tcp://edge.example:443")!!.tcpCarrierMax)
     }
 
     @Test
@@ -260,6 +257,36 @@ class MppPathParserTest {
                 )
             ),
         )
+    }
+
+    @Test
+    fun omittedCountsUseTheCompleteSetOfRegularTcpEndpoints() {
+        fun tcp(suffix: String = "") = requireNotNull(MppPathParser.parse("tcp://edge.example:443$suffix"))
+        val regular = tcp("?backup=false&control-only=false")
+        val backup = tcp("?backup=true")
+        val control = tcp("?control-only=true")
+        val explicitFive = tcp("?max-tcp-carriers=5")
+        val expensive = tcp("?expensive=true&allow-bulk=false")
+        val quic = requireNotNull(MppPathParser.parse("quic://quic.example:443"))
+
+        assertEquals(0, MppPathParser.carrierSlots(emptyList()))
+        assertEquals(3, MppPathParser.carrierSlots(listOf(regular)))
+        assertEquals(6, MppPathParser.carrierSlots(listOf(regular, backup, control, quic)))
+        assertEquals(2, MppPathParser.carrierSlots(listOf(backup, control)))
+        assertEquals(2, MppPathParser.carrierSlots(listOf(regular, expensive)))
+        assertEquals(6, MppPathParser.carrierSlots(listOf(explicitFive, regular)))
+        assertEquals(6, MppPathParser.carrierSlots(listOf(regular, explicitFive)))
+        assertEquals(8, MppPathParser.carrierSlots(listOf(regular, tcp("?backup=true&max-tcp-carriers=5"))))
+    }
+
+    @Test
+    fun addingASecondRegularTcpCanBringAProfileWithinTheSlotLimit() {
+        val paths = (1..62).map { MppPathConfig("q$it", "quic://q$it.example:443") } +
+                MppPathConfig("t1", "tcp://primary.example:443")
+        assertEquals(MppValidationError.PATH_CARRIER_LIMIT, MppProfileValidator.validate(validConfig(paths)))
+        val expanded = paths + MppPathConfig("t2", "tcp://secondary.example:443")
+        assertNull(MppProfileValidator.validate(validConfig(expanded)))
+        assertNull(MppProfileValidator.validate(validConfig(expanded.reversed())))
     }
 
     private fun validConfig(paths: List<MppPathConfig>) = MppProfileConfig(

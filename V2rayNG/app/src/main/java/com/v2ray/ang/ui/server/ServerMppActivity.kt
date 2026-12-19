@@ -932,7 +932,7 @@ class ServerMppActivity : BaseServerActivity() {
                         if (endpoint.underlay == MppPathUnderlay.TCP) {
                             CompactTextField(
                                 label = stringResource(R.string.server_mpp_tcp_carrier_max),
-                                value = endpoint.maxTcpCarriersText,
+                                value = endpoint.optionValue("max-tcp-carriers"),
                                 onValueChange = { count ->
                                     applyGuidedEndpoint(
                                         MppEndpointUriEditor.withScalarOption(
@@ -1355,13 +1355,6 @@ class ServerMppActivity : BaseServerActivity() {
         options.lastOrNull { it.key == key }?.value == "true" ||
                 (options.none { it.key == key } && key in BOOLEAN_DEFAULT_TRUE_KEYS)
 
-    private val MppEditableEndpoint.maxTcpCarriersText: String
-        get() {
-            val value = options.lastOrNull { it.key == "max-tcp-carriers" }?.value
-                ?: return MppProfileConfig.DEFAULT_TCP_CARRIER_COUNT.toString()
-            return value
-        }
-
     private val MppEditableEndpoint.rateMode: MppRateMode
         get() {
             val option = options.firstOrNull { it.key in RATE_OPTION_KEYS }
@@ -1611,14 +1604,9 @@ class ServerMppActivity : BaseServerActivity() {
             val port = identity?.firstPort ?: state.port.toIntOrNull()?.takeIf { it in 1..65535 }
                 ?: MppProfileConfig.DEFAULT_SERVER_PORT
             val baseName = if (scheme == "tcp") "path-tcp" else "path-quic"
-            val options = if (scheme == "tcp") {
-                "?max-tcp-carriers=${MppProfileConfig.DEFAULT_TCP_CARRIER_COUNT}"
-            } else {
-                ""
-            }
             return MppPathConfig(
                 name = uniquePathName(paths, baseName),
-                endpoint = "$scheme://$endpointHost:$port$options",
+                endpoint = "$scheme://$endpointHost:$port",
             )
         }
 

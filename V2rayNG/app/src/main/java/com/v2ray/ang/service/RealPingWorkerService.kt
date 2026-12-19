@@ -204,16 +204,14 @@ internal object MppTcpProbeSelector {
             return MppTcpProbeSelection.Invalid
         }
         val names = HashSet<String>(explicitPaths.size)
-        var carrierSlots = 0
         val parsedPaths = explicitPaths.map { path ->
             if (!MppPathParser.isCanonicalName(path.name) || !names.add(path.name)) {
                 return MppTcpProbeSelection.Invalid
             }
-            val parsed = MppPathParser.parse(path.endpoint)
-                ?: return MppTcpProbeSelection.Invalid
-            carrierSlots += parsed.carrierSlots
-            if (carrierSlots > MAX_CARRIER_SLOTS) return MppTcpProbeSelection.Invalid
-            parsed
+            MppPathParser.parse(path.endpoint) ?: return MppTcpProbeSelection.Invalid
+        }
+        if (MppPathParser.carrierSlots(parsedPaths) > MAX_CARRIER_SLOTS) {
+            return MppTcpProbeSelection.Invalid
         }
         val endpoint = parsedPaths.firstOrNull { path ->
             path.underlay == MppPathUnderlay.TCP && !path.isPortRange

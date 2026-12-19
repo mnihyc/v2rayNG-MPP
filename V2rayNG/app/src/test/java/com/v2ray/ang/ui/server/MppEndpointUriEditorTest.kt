@@ -31,6 +31,21 @@ class MppEndpointUriEditorTest {
     }
 
     @Test
+    fun clearingTheTcpCountReturnsControlToTheOutbound() {
+        val automatic = "tcp://edge.example:443?backup=false"
+        val fixed = "tcp://edge.example:443?backup=false&max-tcp-carriers=2"
+        assertEquals(fixed, MppEndpointUriEditor.withScalarOption(automatic, "max-tcp-carriers", "2"))
+        assertEquals(automatic, MppEndpointUriEditor.withScalarOption(fixed, "max-tcp-carriers", null))
+        assertEquals(automatic, MppEndpointUriEditor.withScalarOption(fixed, "max-tcp-carriers", ""))
+        assertEquals(automatic, MppEndpointUriEditor.withScalarOption(automatic, "max-tcp-carriers", ""))
+        assertEquals(
+            "tcp://edge.example:443",
+            MppEndpointUriEditor.withScalarOption("tcp://edge.example:443?max-tcp-carriers=2", "max-tcp-carriers", ""),
+        )
+        assertEquals(automatic, MppEndpointUriEditor.withScalarOption(automatic, "max-tcp-carriers", null))
+    }
+
+    @Test
     fun scalarEditChangesOnlyItsCanonicalTarget() {
         val uri = "tcp://edge.example:443?backup=true&initial-srtt-s=+0.020&" +
                 "initial-rate-bps=+1000&expensive=false&control-only=true"
