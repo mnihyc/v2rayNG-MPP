@@ -26,9 +26,9 @@ MPP profile uses the embedded MPTUNNEL `cdylib`; it does not substitute a remote
 helper process for the native engine.
 
 Each release pins its embedded engine in `build-provenance.json`. The
-2.3.15-mpp.11 release combines upstream v2rayNG 2.3.15 with MPTUNNEL 0.6.12.
-Use a 0.6.12 server for all fixes. MPP wire version 16 remains compatible
-with 0.6.0–0.6.11 servers. Earlier 0.5.x servers require a coordinated
+2.3.15-mpp.12 release combines upstream v2rayNG 2.3.15 with MPTUNNEL 0.6.13.
+Use a 0.6.13 server for all fixes. MPP wire version 16 remains compatible
+with 0.6.0–0.6.12 servers. Earlier 0.5.x servers require a coordinated
 app and server upgrade.
 
 The MPP editor is intended for users who already understand the protocol. It
